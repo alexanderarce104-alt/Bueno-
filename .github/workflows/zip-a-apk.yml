@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       ruta_zip:
-        description: "Ruta del ZIP en el repositorio"
+        description: "Ruta del ZIP del proyecto Android en el repositorio"
         required: true
         default: "Nous-Hermes-3-main.zip"
 
@@ -20,17 +20,21 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Validar ZIP
+        env:
+          ZIP_PATH: ${{ inputs.ruta_zip }}
         run: |
-          test -f "${{ inputs.ruta_zip }}" || {
-            echo "No existe el archivo: ${{ inputs.ruta_zip }}"
+          test -f "$ZIP_PATH" || {
+            echo "No existe el archivo: $ZIP_PATH"
             exit 1
           }
-          unzip -tq "${{ inputs.ruta_zip }}"
+          unzip -tq "$ZIP_PATH"
 
       - name: Preparar proyecto
+        env:
+          ZIP_PATH: ${{ inputs.ruta_zip }}
         run: |
           mkdir -p trabajo
-          unzip -q -o "${{ inputs.ruta_zip }}" -d trabajo
+          unzip -q -o "$ZIP_PATH" -d trabajo
 
           RAIZ=$(find trabajo -type f \( -name settings.gradle -o -name settings.gradle.kts \) -printf '%h\n' | head -n 1)
           if [ -z "$RAIZ" ]; then
@@ -47,17 +51,25 @@ jobs:
           distribution: temurin
           java-version: "17"
 
+      - name: Configurar Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
       - name: Compilar APK
         working-directory: ${{ env.RAIZ }}
-        run: |
-          if [ -x "./gradlew" ]; then
-            ./gradlew assembleDebug --stacktrace
-          else
-            gradle assembleDebug --stacktrace
-          fi
+        run: gradle assembleDebug --stacktrace
 
       - name: Subir APK
         uses: actions/upload-artifact@v4
         with:
           name: apk-debug
           path: ${{ env.RAIZ }}/**/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+
+      - name: Subir ZIP del proyecto Android
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-source-zip
+          path: ${{ inputs.ruta_zip }}
+          if-no-files-found: error
