@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       ruta_zip:
-        description: "Ruta del ZIP del proyecto Android con inferencia local"
+        description: "Ruta del ZIP de la app Android Gemini"
         required: true
         default: "Nous-Hermes-3-main.zip"
 
@@ -45,16 +45,6 @@ jobs:
           echo "Proyecto Android encontrado en: $RAIZ"
           echo "RAIZ=$RAIZ" >> "$GITHUB_ENV"
 
-      - name: Obtener llama.cpp fijado
-        env:
-          LLAMA_CPP_REV: 50283ac0e2d0eb3ff3b7b12cbf24cb46ffad9abb
-        run: |
-          git init "$RAIZ/llama.cpp"
-          git -C "$RAIZ/llama.cpp" remote add origin https://github.com/ggml-org/llama.cpp.git
-          git -C "$RAIZ/llama.cpp" fetch --depth 1 origin "$LLAMA_CPP_REV"
-          git -C "$RAIZ/llama.cpp" checkout --detach FETCH_HEAD
-          test -f "$RAIZ/llama.cpp/CMakeLists.txt"
-
       - name: Instalar Java 17
         uses: actions/setup-java@v4
         with:
@@ -66,15 +56,15 @@ jobs:
         with:
           packages: platform-tools
 
-      - name: Instalar SDK, NDK y CMake
-        run: sdkmanager --install "platforms;android-36" "build-tools;36.0.0" "ndk;29.0.13113456" "cmake;3.31.6"
+      - name: Instalar Android SDK
+        run: sdkmanager --install "platforms;android-36" "build-tools;36.0.0"
 
       - name: Configurar Gradle 8.14.3
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.14.3"
 
-      - name: Compilar APK Android local
+      - name: Compilar APK Gemini
         working-directory: ${{ env.RAIZ }}
         run: gradle --no-daemon assembleDebug --stacktrace --max-workers=2
 
