@@ -1,0 +1,63 @@
+name: Zip a APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      ruta_zip:
+        description: "Ruta del ZIP en el repositorio"
+        required: true
+        default: "Nous-Hermes-3-main.zip"
+
+permissions:
+  contents: read
+
+jobs:
+  construir:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Clonar repositorio
+        uses: actions/checkout@v4
+
+      - name: Validar ZIP
+        run: |
+          test -f "${{ inputs.ruta_zip }}" || {
+            echo "No existe el archivo: ${{ inputs.ruta_zip }}"
+            exit 1
+          }
+          unzip -tq "${{ inputs.ruta_zip }}"
+
+      - name: Preparar proyecto
+        run: |
+          mkdir -p trabajo
+          unzip -q -o "${{ inputs.ruta_zip }}" -d trabajo
+
+          RAIZ=$(find trabajo -type f \( -name settings.gradle -o -name settings.gradle.kts \) -printf '%h\n' | head -n 1)
+          if [ -z "$RAIZ" ]; then
+            echo "El ZIP no contiene un proyecto Android con settings.gradle o settings.gradle.kts."
+            exit 1
+          fi
+
+          echo "Proyecto encontrado en: $RAIZ"
+          echo "RAIZ=$RAIZ" >> "$GITHUB_ENV"
+
+      - name: Instalar Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Compilar APK
+        working-directory: ${{ env.RAIZ }}
+        run: |
+          if [ -x "./gradlew" ]; then
+            ./gradlew assembleDebug --stacktrace
+          else
+            gradle assembleDebug --stacktrace
+          fi
+
+      - name: Subir APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: apk-debug
+          path: ${{ env.RAIZ }}/**/build/outputs/apk/debug/*.apk
