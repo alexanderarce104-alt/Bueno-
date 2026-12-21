@@ -1,17 +1,16 @@
 # Bueno-
 
-Este repositorio contiene un cliente Android de Hermes para Ollama en `Nous-Hermes-3-main.zip`.
+Este repositorio contiene una app Android de Hermes 3 con inferencia local. Descarga una vez un modelo GGUF cuantizado y genera las respuestas en el teléfono con `llama.cpp`; los mensajes no se envían a una API.
 
 ## Usar la app
 
-1. En el equipo servidor, instala y ejecuta Ollama; instala el modelo con `ollama pull hermes3`.
-2. Permite conexiones desde la red local en Ollama y asegúrate de que el teléfono y el servidor estén en la misma red.
-3. En Android, abre la app y configura la URL del servidor, por ejemplo `http://192.168.1.20:11434`, y el nombre del modelo instalado.
-   En el emulador Android, `http://10.0.2.2:11434` apunta al equipo anfitrión.
-4. Envía mensajes; la conversación se guarda localmente y **Nuevo chat** la borra.
+1. Instala el APK `apk-debug` desde el workflow de GitHub Actions en un teléfono ARM64 con Android 13 o posterior.
+2. Asegúrate de tener al menos 6 GB libres y, preferiblemente, 8 GB de RAM o más.
+3. Conéctate a Wi-Fi y pulsa el botón de descarga para obtener Hermes 3 8B Q4_K_M (aprox. 5 GB).
+4. Cuando la app indique que el modelo está listo, puedes desconectarte de Internet: la inferencia es local.
 
-No expongas el puerto de Ollama directamente a Internet: esta app no proporciona autenticación para el servidor.
+La descarga inicial obtiene los pesos desde Hugging Face. El APK no incluye el modelo; se guarda en el almacenamiento privado de la app y se elimina al desinstalarla. Revisa los términos de licencia del modelo antes de distribuir sus pesos.
 
-## Obtener el APK
+## Compilar
 
-En **Actions → Zip a APK**, ejecuta el workflow con `Nous-Hermes-3-main.zip`. Al finalizar, descarga el artefacto `apk-debug` para instalar la app y `android-source-zip` para obtener el proyecto Android.
+En **Actions → Zip a APK**, ejecuta el workflow con `Nous-Hermes-3-main.zip`. El workflow compila `llama.cpp` para Android ARM64, publica el APK en `apk-debug` y adjunta el código fuente como `android-source-zip`.
