@@ -1,17 +1,12 @@
-# Bueno-
+# Bueno Gemini
 
-Este repositorio contiene una app Android de chat visual con **inferencia local, sin API**. Usa Qwen2.5-VL y `llama.cpp` para analizar texto e imágenes en el propio teléfono.
+App Android de chat de texto e imágenes mediante Google Gemini API. **Usa tu propia clave API de Google AI Studio**; no viene ninguna clave incluida en el APK o el repositorio.
 
 ## Usar la app
 
-1. Descarga el APK `apk-debug` desde el workflow de GitHub Actions e instálalo en un teléfono ARM64 con Android 13 o posterior.
-2. Deja al menos 8 GB de almacenamiento libre; se recomiendan 8 GB de RAM o más.
-3. Conéctate a Internet una vez y descarga Qwen2.5-VL 7B cuantizado y su proyector visual (unos 6 GB en total).
-4. Después de la descarga, el análisis de fotos y las respuestas funcionan en el teléfono, sin enviar imágenes o mensajes a APIs.
-5. Pulsa **Foto**, elige una imagen y escribe una pregunta. También puedes enviar la foto sin texto para pedir una descripción.
+1. Ejecuta **Actions → Zip a APK** con `Nous-Hermes-3-main.zip` y descarga el artefacto `apk-debug`.
+2. Obtén una clave API de Google AI Studio.
+3. En la app, pega la clave y pulsa **Guardar clave**. Se cifra en el dispositivo usando Android Keystore.
+4. Pulsa **Foto** para adjuntar una imagen; escribe la pregunta y envía el mensaje. La app usa el modelo `gemini-2.5-flash`.
 
-Internet solo se necesita para la descarga inicial del modelo. Los archivos del modelo y las fotos permanecen en almacenamiento local. Consulta los términos de licencia del modelo antes de distribuir sus pesos.
-
-## Compilar
-
-En **Actions → Zip a APK**, ejecuta el workflow con `Nous-Hermes-3-main.zip`. El workflow compila el runtime multimodal para Android ARM64, publica el APK en `apk-debug` y adjunta el código fuente como `android-source-zip`.
+**Privacidad y coste:** al enviar, Google recibe el mensaje y las imágenes adjuntas del historial reciente. Las solicitudes consumen la cuota de tu clave y pueden generar cargos según la cuenta y las condiciones de Google. El botón **Borrar clave** elimina la clave almacenada. La copia de imagen que se envía se reduce a un máximo de 1536 píxeles.
